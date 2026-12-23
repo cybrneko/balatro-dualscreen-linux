@@ -1,16 +1,47 @@
-# Balatro Dual Screen
+# Balatro Dual Screen for Native Linux
 
-## Native Linux port
+A native Linux port of [Rosbean's Balatro Dual Screen](https://github.com/rosbean/balatro-dualscreen), primarily for the **AYN Thor running ArmadaOS**. It runs your legally purchased Steam copy of Balatro using native ARM64 LÖVE 11.5, with the table and jokers on top and the hand, shop, boosters and menus on the lower touchscreen.
 
-The Linux compatibility tool runs your Steam copy of Balatro with the existing
-dual-screen overlay and native LÖVE 11.5. It targets AArch64 ArmadaOS Game Mode
-on the AYN Thor, with an x86_64 Nix development build. It launches from Steam
-AppID `2379780` and uses Steam's Windows-compatible Auto-Cloud save paths.
+- Launch from the official Balatro entry in Steam Game Mode (AppID 2379780).
+- Native ARM64 rendering, physical controllers and touchscreen input, tested at 60 FPS on the Thor.
+- Steam Cloud synchronization verified. Native Steamworks reads your existing achievements, and a new gameplay unlock is awaiting live verification.
+- An x86_64 development build and single-screen fallback are available.
 
-See [native Linux build, installation and testing](docs/linux.md) for the
-package, display backend, Steam configuration and current limitations.
+The compatibility tool requires your own copy of Balatro and assembles the patched game locally. The repository and distributable package contain only the port and its runtime dependencies.
 
-## Original Android project
+## Install on ArmadaOS
+
+1. Install Balatro from your Steam library.
+2. On a Linux computer with Nix and flakes enabled, build the ARM64 compatibility tool:
+
+   ```sh
+   git clone https://github.com/cybrneko/balatro-dualscreen-linux.git
+   cd balatro-dualscreen-linux
+   nix build .#armada-archive -o result-armada
+   cp -L result-armada balatro-dualscreen-armada.tar.gz
+   ```
+
+3. Copy `balatro-dualscreen-armada.tar.gz` to your Thor. From the directory containing the archive, run:
+
+   ```sh
+   mkdir -p ~/.local/share/Steam/compatibilitytools.d
+   tar -xzf balatro-dualscreen-armada.tar.gz -C ~/.local/share/Steam/compatibilitytools.d
+   ```
+
+4. Restart Steam, open Balatro's **Properties → Compatibility**, and select **Balatro Dual Screen (Native Linux)**.
+5. Launch Balatro normally. The tool automatically prepares the game, detects Armada's lower display, and uses Steam's Cloud save location.
+
+No Nix installation is needed on the Thor. See [native Linux build and installation](docs/linux.md) for x86_64 builds, updates, uninstalling and troubleshooting, and [test results](docs/linux-testing.md) for hardware verification and remaining limitations.
+
+## AI disclosure
+
+This Linux port was developed with substantial assistance from OpenAI Codex. The maintainer guided the implementation and tested it hands-on using an AYN Thor. The documented test results distinguish verified behavior from features that still need testing.
+
+## Upstream Readme
+
+Original Android documentation by Rosbean.
+
+### Balatro Dual Screen
 
 Play [Balatro](https://www.playbalatro.com/) across **both screens** of a
 dual-screen Android handheld. Your hand, the Play/Sort/Discard buttons and the
@@ -33,7 +64,7 @@ name — but that is the only hardware this has been tested on.
 
 ---
 
-## What it does
+#### What it does
 
 - **Hand on the lower screen** — cards, Play / Sort / Discard, all touch-driven.
 - **Shop, blind select, booster packs and menus** move down too, so whatever
@@ -48,7 +79,7 @@ name — but that is the only hardware this has been tested on.
 - **Single-screen safe** — with the second screen switched off, or on a device
   that has only one, the game behaves exactly like vanilla.
 
-## Requirements
+#### Requirements
 
 - A dual-screen Android device (Android 8.0 / API 26 or newer).
 - **Your own legally purchased copy of Balatro for PC or Mac.** This app
@@ -56,7 +87,7 @@ name — but that is the only hardware this has been tested on.
 - Supported version: **Steam 1.0.1o**. Other PC versions may work but are
   untested.
 
-### Which copies work
+##### Which copies work
 
 | Container | Works |
 | --- | --- |
@@ -71,9 +102,9 @@ Apple's build of the game rather than with LÖVE itself, across 44 call sites.
 `love-android` has no such module, so the game cannot start. The app rejects
 that build explicitly rather than failing later in a confusing way.
 
-## Install
+#### Install
 
-1. Download the latest APK from the [**Releases**](../../releases) tab.
+1. Download the latest APK from the [**Releases**](https://github.com/rosbean/balatro-dualscreen/releases) tab.
 2. Copy it to your device and install it. Android will ask you to allow
    installing apps from this source — normal for anything outside the Play
    Store.
@@ -92,13 +123,13 @@ that build explicitly rather than failing later in a confusing way.
 Your Balatro copy is only read during that build. The game is assembled into
 the app's private storage; nothing is uploaded anywhere.
 
-### Updating
+##### Updating
 
 Install the new APK over the old one and open it. To force a rebuild from
 scratch, clear the app's storage first (Android Settings → Apps → Balatro Dual
 Screen → Storage) — note that this also removes in-app saves.
 
-## Building from source
+#### Building from source
 
 You do not need to build anything to play — use the Releases tab. To build it
 yourself:
@@ -129,7 +160,7 @@ key and produces a perfectly installable APK. It just cannot install *over* a
 release from the Releases tab, because the signatures differ — uninstall the
 released version first, which clears its saves.
 
-## How it works
+#### How it works
 
 This is not a fork of Balatro. It is an Android app, a Lua overlay and a build
 script. Your copy of the game supplies everything else.
@@ -147,7 +178,7 @@ game's own `main.lua`.
 Design decisions and the reasoning behind them are recorded in
 [`docs/decisions/`](docs/decisions/).
 
-## Support
+#### Support
 
 If you enjoy this and want to say thank you:
 
@@ -155,7 +186,7 @@ If you enjoy this and want to say thank you:
 
 Entirely optional, and always appreciated.
 
-## Licence and credits
+#### Licence and credits
 
 Released under the **GNU General Public License v3.0** — see [`COPYING`](COPYING).
 
@@ -175,7 +206,7 @@ This project stands on work others did first:
 
 [`NOTICE.md`](NOTICE.md) records exactly what came from where.
 
-### Built with AI assistance
+##### Built with AI assistance
 
 This project was written with substantial help from an AI coding assistant
 (Claude). Design decisions, testing on real hardware and every judgement call
