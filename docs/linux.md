@@ -16,7 +16,7 @@ exit
 nix build .#armada-archive -o result-armada
 ```
 
-The result is a gzip archive containing the native LÖVE executable, its engine library, the Wayland presentation library, the two Theora libraries required by LÖVE, tool manifests, the original overlay, and extraction scripts. The game and its saves are excluded. The package uses the host's AArch64 glibc, SDL2 compatibility library, LuaJIT, OpenAL, Wayland, graphics drivers, and remaining codecs. It targets ArmadaOS/Fedora 44 and needs a comparable host ABI. No Nix installation is needed on the Thor.
+The result is a gzip archive containing the native LÖVE executable, its engine library, the Wayland presentation library, the two Theora libraries required by LÖVE, the native Steamworks API redistributable, tool manifests, the original overlay, and extraction scripts. The game and its saves are excluded. The package uses the host's AArch64 glibc, SDL2 compatibility library, LuaJIT, OpenAL, Wayland, graphics drivers, and remaining codecs. It targets ArmadaOS/Fedora 44 and needs a comparable host ABI. No Nix installation is needed on the Thor.
 
 Copy the package to the Thor and extract it into Steam's per-user tool directory while the game is closed:
 
@@ -41,7 +41,7 @@ export STEAM_COMPAT_DATA_PATH="$PWD/build/test-prefix"
 
 The development package uses native Nix libraries and requires Nix on the machine running it. It can also be installed as a Steam tool on the same Nix machine by copying `result-x86/` into `compatibilitytools.d/balatro-dualscreen-linux/`, retaining its executable permissions and symlinks. Retain the Nix build result as a garbage-collection root.
 
-`linux/Makefile` can build just the native presenter on an ordinary Linux development system with `make`, `pkg-config`, `wayland-devel` and `wayland-protocols-devel`. Point `BALATRO_DS_PANEL` at the resulting library for a manually injected LÖVE archive. The supported engine is LÖVE 11.5. The installed Steam game's version file reports `1.0.1o`, build `PROD_PC_Console`, consistent with the upstream overlay. The archive has no native Steam libraries. Native launch works with stock LÖVE. Steam achievements and overlay functionality have not been implemented through Lovely or Steamodded.
+`linux/Makefile` can build just the native presenter on an ordinary Linux development system with `make`, `pkg-config`, `wayland-devel` and `wayland-protocols-devel`. Point `BALATRO_DS_PANEL` at the resulting library for a manually injected LÖVE archive. The supported engine is LÖVE 11.5. The installed Steam game's version file reports `1.0.1o`, build `PROD_PC_Console`, consistent with the upstream overlay. The game archive contains no native Steam libraries. Native launch works with stock LÖVE and the compatibility package includes the native Steamworks redistributable for achievements.
 
 ## Display architecture
 
@@ -63,6 +63,7 @@ The default backend targets Armada. General desktop dual-monitor integration usi
 | `BALATRO_DS_VANILLA=1` | Run the original game directly with native LÖVE for diagnosis |
 | `BALATRO_DS_LOVE=/path/to/love` | Use another native LÖVE 11.5 executable |
 | `BALATRO_DS_GAME=/path/to/Balatro.exe` | Override the game executable location for local testing |
+| `BALATRO_DS_DISABLE_STEAMWORKS=1` | Use Balatro's local-only achievements for diagnosis |
 
 On Armada, if the launch options already contain `/usr/libexec/armada/armada-game-launch`, keep the wrapper and insert `/usr/bin/env` before any assignments. For example:
 
@@ -71,6 +72,16 @@ On Armada, if the launch options already contain `/usr/libexec/armada/armada-gam
 ```
 
 RGB stick control is skipped on Linux. The other original Dual Screen settings, controls and gameplay layout are retained.
+
+## Steam achievements
+
+The native Linux game uses the same achievement conditions, stat names, and upload cadence as the Steam PC build. `lua/dualscreen/steamworks.lua` implements the small subset of LuaSteam methods that the installed Balatro version calls through `G.STEAM`. It wraps the base game's `love.load`, initializes Steam's flat API once the game has started, checks that the client reports AppID 2379780, and reads the achievement list before installing the interface. The main update loop pumps Steam callbacks. The existing game code decides when achievements are earned and queues stat uploads. The adapter flushes pending stats at normal exit.
+
+The flake fetches the unmodified architecture-specific Steamworks SDK 1.65 redistributable from the pinned [Steamworks.NET 2025.165.0 release](https://github.com/rlabrecque/Steamworks.NET/releases/tag/2025.165.0), with its exact SHA-256. Valve's native Steam client supplies the interfaces. The bindings follow the [Steamworks API documentation](https://partner.steamgames.com/doc/sdk/api) and [user stats API](https://partner.steamgames.com/doc/api/ISteamUserStats). The port uses LuaJIT FFI, so neither Lovely nor Steamodded is required.
+
+Steam achievements are enabled automatically when the official Steam entry is launched. If Steam initialization or access to the achievement list fails, the game uses its original local achievement behavior. Direct development runs use local achievements. Existing earned achievement data is read from Steam, and the port does not bulk-grant achievements from earlier local play. Steam's notification overlay remains outside the scope of this adapter.
+
+Look for `Steamworks: connected to AppID 2379780` in the native launcher log. When a new achievement is earned by normal gameplay, the log reports `setAchievement` and the result of `storeStats`. Steam's own achievement status and `stats_log.txt` provide independent confirmation of a successful unlock.
 
 ## Steam Auto-Cloud
 

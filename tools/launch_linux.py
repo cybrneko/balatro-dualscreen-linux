@@ -138,6 +138,13 @@ def main(argv):
     # This also avoids replacing existing native saves or symlinks.
     env['XDG_DATA_HOME'] = str(roaming)
     env['BALATRO_DS_PANEL'] = str(ROOT / 'runtime' / 'libds-panel.so')
+    # Only connect the achievement adapter during an actual Steam game launch.
+    # Direct development probes retain their local-only achievement behavior.
+    env.pop('BALATRO_DS_STEAM_API', None)
+    steam_api = ROOT / 'runtime' / 'libsteam_api.so'
+    if (env.get('SteamAppId') == APPID and env.get('SteamGameId') == APPID
+            and env.get('BALATRO_DS_DISABLE_STEAMWORKS') != '1' and steam_api.is_file()):
+        env['BALATRO_DS_STEAM_API'] = str(steam_api)
     love = env.get('BALATRO_DS_LOVE') or str(ROOT / 'runtime' / 'love')
     if not os.path.isfile(love):
         love = shutil.which(love) or shutil.which('love')

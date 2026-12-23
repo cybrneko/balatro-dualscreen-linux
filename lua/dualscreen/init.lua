@@ -43,6 +43,16 @@ local keyboard = require("dualscreen.keyboard")
 local menu     = require("dualscreen.menu")
 local led      = require("dualscreen.led")
 local hud      = require("dualscreen.hud")
+local steamworks
+if love.system.getOS() == "Linux" and os.getenv("BALATRO_DS_STEAM_API") then
+    local ok, module = pcall(require, "dualscreen.steamworks")
+    if ok then
+        steamworks = module
+        steamworks.install(os.getenv("BALATRO_DS_STEAM_API"))
+    else
+        DS.log("Steamworks unavailable: " .. tostring(module))
+    end
+end
 
 DS.settings = settings
 pcall(settings.install)
@@ -629,6 +639,7 @@ local last_active = nil
 DS.panel_w, DS.panel_h = 0, 0
 
 function love.update(dt)
+    if steamworks then steamworks.update() end
     if orig_update then
         orig_update(dt)
     end

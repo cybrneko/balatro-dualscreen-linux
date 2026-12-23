@@ -54,4 +54,10 @@ The following files are local, gitignored development evidence because captures 
 - `build/wayland-test/game.log`
 - `build/linux-tests.log`
 
-A separate cross-device launch using the uploaded save has not been performed. Instructions for verifying that synchronization direction are in [Native Linux port](linux.md). A general desktop dual-monitor backend, achievements/Steam overlay, RGB stick lights, longer-duration performance/power measurements, and a fresh Steam library installation without an existing Windows-style prefix remain unverified or unsupported.
+A separate cross-device launch using the uploaded save has not been performed. Instructions for verifying that synchronization direction are in [Native Linux port](linux.md). A general desktop dual-monitor backend, Steam overlay, RGB stick lights, longer-duration performance/power measurements, and a fresh Steam library installation without an existing Windows-style prefix remain unverified or unsupported.
+
+## Steamworks achievement follow-up
+
+The SDK 1.65 AArch64 redistributable initialized against Ariadne's native ARM64 Steam client in a read-only diagnostic, resolving AppID 2379780 and 31 published achievements. On the official Steam launch at 19:00, the new LuaJIT adapter connected to the same native Steam client, successfully read every achievement and reported six already earned. `/proc` mappings confirmed both `libsteam_api.so` and `linuxarm64/steamclient.so` were loaded into the AArch64 game process. The mapped controller and 1240×1080 secondary display continued working during play.
+
+A separate x86_64 test started the real game with isolated data directories and local-only achievements. A synthetic native API fixture verified the adapter's achievement/stat writes, upload call, callback pumping, exact 64-bit user ID handling, shutdown flush, and fallback when the API reports the wrong AppID. The fixture used a local fake library and made no Steam calls. The original game's achievement conditions remain responsible for any real unlocks. A naturally earned new achievement is the remaining live write-path verification.

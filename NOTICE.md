@@ -152,6 +152,14 @@ both obtained from the pinned Nixpkgs revision. The generated xdg-shell protocol
 binding uses the upstream Wayland protocol's permissive license. The package
 contains these notices in `licenses/`, the port's source, and its build recipe.
 
+The achievement adapter uses the Steamworks SDK 1.65 flat API. Valve's
+unmodified `libsteam_api.so` redistributable is downloaded at build time from
+the Steamworks.NET 2025.165.0 release commit
+https://github.com/rlabrecque/Steamworks.NET/tree/ea51b029a5dbcb47a99d3c1fac930b811672ed32.
+The Steamworks redistributable is copyright Valve Corporation, and its use is
+subject to Valve's applicable Steamworks terms. The LuaJIT adapter is this
+project's own GPL-3.0 implementation of the published Steamworks API.
+
 
 Trademarks
 ----------

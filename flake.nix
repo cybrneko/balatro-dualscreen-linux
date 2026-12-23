@@ -6,6 +6,14 @@
       inherit (nixpkgs) lib;
       systems = lib.genAttrs [ "x86_64-linux" "aarch64-linux" ];
       arm = nixpkgs.legacyPackages.aarch64-linux;
+      # Steamworks SDK 1.65 flat API redistributables from the published
+      # Steamworks.NET 2025.165.0 release commit. Keep Valve's binary unmodified.
+      steamApi = pkgs: platform: pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/rlabrecque/Steamworks.NET/ea51b029a5dbcb47a99d3c1fac930b811672ed32/com.rlabrecque.steamworks.net/Plugins/${if platform.isAarch64 then "linuxarm64/" else ""}libsteam_api.so";
+        sha256 = if platform.isAarch64 then
+          "6010ff5049f0154a270092cb93729f1fc691d28e3b8a6f5fc6f8fcccfbd1e508"
+          else "eb2dd015b84177cf4f4326fe578aab375fd8931bbbd719c7492420d9777007fe";
+      };
       panel = pkgs: wayland: pkgs.stdenv.mkDerivation {
         pname = "balatro-ds-panel";
         version = "0.1";
@@ -53,6 +61,7 @@
           ln -s ${runtime.love}/bin/love "$out/runtime/love"
           substituteInPlace "$out/proton" --replace-fail 'exec python3' 'exec ${pkgs.python3}/bin/python3'
         ''}
+        install -m755 ${steamApi pkgs runtime.stdenv.hostPlatform} "$out/runtime/libsteam_api.so"
         chmod +x "$out/proton"
       '';
     in {
