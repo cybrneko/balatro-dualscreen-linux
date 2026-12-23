@@ -11,17 +11,11 @@ The compatibility tool requires your own copy of Balatro and assembles the patch
 
 ## Install on ArmadaOS
 
+The prebuilt ARM64 compatibility tool is ready to install directly. You only need your Steam copy of Balatro and the archive. No Nix or compilation is required.
+
 1. Install Balatro from your Steam library.
-2. On a Linux computer with Nix and flakes enabled, build the ARM64 compatibility tool:
-
-   ```sh
-   git clone https://github.com/cybrneko/balatro-dualscreen-linux.git
-   cd balatro-dualscreen-linux
-   nix build .#armada-archive -o result-armada
-   cp -L result-armada balatro-dualscreen-armada.tar.gz
-   ```
-
-3. Copy `balatro-dualscreen-armada.tar.gz` to your Thor. From the directory containing the archive, run:
+2. Download [**balatro-dualscreen-armada.tar.gz**](https://github.com/cybrneko/balatro-dualscreen-linux/releases/latest/download/balatro-dualscreen-armada.tar.gz) from the [latest Linux release](https://github.com/cybrneko/balatro-dualscreen-linux/releases/latest) to your Thor.
+3. From the directory containing the archive, run:
 
    ```sh
    mkdir -p ~/.local/share/Steam/compatibilitytools.d
@@ -31,7 +25,18 @@ The compatibility tool requires your own copy of Balatro and assembles the patch
 4. Restart Steam, open Balatro's **Properties → Compatibility**, and select **Balatro Dual Screen (Native Linux)**.
 5. Launch Balatro normally. The tool automatically prepares the game, detects Armada's lower display, and uses Steam's Cloud save location.
 
-No Nix installation is needed on the Thor. See [native Linux build and installation](docs/linux.md) for x86_64 builds, updates, uninstalling and troubleshooting, and [test results](docs/linux-testing.md) for hardware verification and remaining limitations.
+### Building from source (optional)
+
+If you prefer to build the archive yourself, use a Linux computer with Nix and flakes enabled:
+
+```sh
+git clone https://github.com/cybrneko/balatro-dualscreen-linux.git
+cd balatro-dualscreen-linux
+nix build .#armada-archive -o result-armada
+cp -L result-armada balatro-dualscreen-armada.tar.gz
+```
+
+Copy the resulting archive to your Thor and follow the installation steps above. See [native Linux build and installation](docs/linux.md) for x86_64 builds, updates, uninstalling and troubleshooting, and [test results](docs/linux-testing.md) for hardware verification and remaining limitations.
 
 ## AI disclosure
 
