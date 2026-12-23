@@ -30,9 +30,11 @@
         cp ${pkgs.wayland-protocols}/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml "$out/licenses/xdg-shell.xml"
         # Ship the corresponding port source and exact build recipe with the binary.
         cp -r ${./linux} "$out/linux"
-        cp ${./flake.nix} ${./flake.lock} "$out/"
+        cp ${./flake.nix} "$out/flake.nix"
+        cp ${./flake.lock} "$out/flake.lock"
         mkdir -p "$out/docs"
-        cp ${./docs/linux.md} ${./docs/linux-testing.md} "$out/docs/"
+        cp ${./docs/linux.md} "$out/docs/linux.md"
+        cp ${./docs/linux-testing.md} "$out/docs/linux-testing.md"
         install -m755 ${panelPkg}/lib/libds-panel.so "$out/runtime/libds-panel.so"
         ${if portable then ''
           install -m755 ${runtime.love}/bin/love "$out/runtime/love"
