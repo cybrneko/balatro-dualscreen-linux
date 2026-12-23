@@ -2,6 +2,8 @@
 
 This port builds on [rosbean/balatro-dualscreen](https://github.com/rosbean/balatro-dualscreen), upstream revision `2729e5e`. The original GPL-3.0 Lua overlay and Android build are retained. The Linux additions use LÖVE 11.5 and the user's Steam Windows game archive. No game files ship in the compatibility tool.
 
+The upstream repository exposed one main branch, and the public fork listing on 2026-12-22 contained three Android derivatives (Soulphraser, OscarCampohermoso and hung-eggie-do-covergo). The eight open issues covered Android input, transfers, mods and layout. No existing native Linux backend was identified.
+
 ## Build and install
 
 The pinned Nix flake supplies LÖVE 11.5, Python 3, a C compiler, Wayland client headers, protocol definitions and the protocol generator. On an x86_64 NixOS development machine, the ARM64 panel library is cross-compiled using the pinned AArch64 dependencies. The engine comes from the same pinned Nixpkgs ARM64 build. Both commands also work from AArch64 Linux with Nix installed.
@@ -91,3 +93,5 @@ The tool reads the Steam executable, validates its build, extracts into a tempor
 Launch from the official Steam app, and inspect `<Steam root>/logs/gameprocess_log.txt` and `<Steam root>/logs/cloud_log.txt` for `2379780`. The native launcher log is `~/.local/state/balatro-dualscreen/last-launch.log` (or under `$XDG_STATE_HOME`). On launch verify the log shows Steam watching the Windows-compatible `.jkr` paths. Change a game setting or play a hand and exit through the game's menu. Check Cloud logs for the updated files, successful upload and the new sync change number. Steam should report Cloud up to date.
 
 To test across computers, quit Balatro on the Thor, wait for Steam Cloud to report up to date, then launch the normal Steam game on another device. Check the setting or continue the same run, change a setting or play another hand, quit and wait for sync. Launch Balatro on the Thor again and check the new value or run state. If Steam presents a Cloud conflict, use the desired device's save and review the timestamps before selecting it. No cross-device synchronization is claimed solely by a correct local file path.
+
+For the recorded target hardware results, including the actual Steam Cloud upload, see [Native Linux verification](linux-testing.md).

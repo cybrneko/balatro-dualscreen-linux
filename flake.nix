@@ -32,7 +32,7 @@
         cp -r ${./linux} "$out/linux"
         cp ${./flake.nix} ${./flake.lock} "$out/"
         mkdir -p "$out/docs"
-        cp ${./docs/linux.md} "$out/docs/linux.md"
+        cp ${./docs/linux.md} ${./docs/linux-testing.md} "$out/docs/"
         install -m755 ${panelPkg}/lib/libds-panel.so "$out/runtime/libds-panel.so"
         ${if portable then ''
           install -m755 ${runtime.love}/bin/love "$out/runtime/love"
