@@ -1,0 +1,13 @@
+"compatibilitytools"
+{
+  "compat_tools"
+  {
+    "balatro-dualscreen-proton"
+    {
+      "install_path" "."
+      "display_name" "Balatro Dual Screen (Native Linux)"
+      "from_oslist" "windows"
+      "to_oslist" "linux"
+    }
+  }
+}

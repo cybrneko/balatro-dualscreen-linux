@@ -66,13 +66,14 @@ def note(msg):
 
 def check_no_game_content(files):
     bad = [f for f in files
-           if re.match(r"^(local-balatro/|reference/|build/)", f)
+           if re.match(r"^(local-balatro/|reference/|build/|dist/|result(?:-|/))", f)
            and f != "local-balatro/README.md"]
     if bad:
         fail("Tracked files under local-balatro/, reference/ or build/:\n    "
              + "\n    ".join(bad[:20]))
 
-    payload = [f for f in files if f.endswith((".love", ".jkr", ".apk"))]
+    payload = [f for f in files if f.endswith((".love", ".jkr", ".apk"))
+               or os.path.basename(f).lower() == "balatro.exe"]
     if payload:
         fail("Tracked game payload or build artefact:\n    "
              + "\n    ".join(payload[:20]))
@@ -107,6 +108,7 @@ def check_no_thor_constants(files):
             if f.endswith(CODE_EXT)
             and f != "tools/check_guards.py"
             and (f.startswith("lua/") or f.startswith("tools/")
+                 or f.startswith("linux/")
                  or f.startswith("android/app/src/main/java/com/balatro/")
                  or f.startswith("android/love/src/jni/lua-modules/dsbridge/"))]
 

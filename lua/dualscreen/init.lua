@@ -16,6 +16,9 @@
 DS = DS or {}
 
 DS.VERSION = "0.5"
+if love.system.getOS() == "Linux" then
+    io.stdout:setvbuf("line")
+end
 
 -- True while a companion Presentation is actually up on a secondary display.
 -- Derived from the Java side, never assumed. Every dual-screen path sits
@@ -870,6 +873,12 @@ function love.update(dt)
     end
 
     if not DS.companion_present then
+        -- A disappearing panel can leave a drag or tooltip active.
+        for _, ev in ipairs(bridge.poll_events()) do
+            if ev.name == "DRAG_END" or ev.name == "HOVER_END" then
+                events.dispatch(ev)
+            end
+        end
         return
     end
 
@@ -939,6 +948,8 @@ function love.update(dt)
             snap.generation = bridge.bump()
         end
         bridge.push(snap)
+    else
+        bridge.refresh_geometry(snap)
     end
 end
 
@@ -1022,7 +1033,7 @@ DS.PUSH_EVERY = 2
 
 -- Interval statistics, for tuning this number only. Off in normal builds; see
 -- An armed debug flag is not a harmless thing to leave in.
-DS.PACING_DEBUG = false
+DS.PACING_DEBUG = os.getenv("BALATRO_DS_PACING") == "1"
 
 local orig_draw = love.draw
 local frame_n = 0
@@ -1064,7 +1075,7 @@ function love.draw()
     -- The frame is in G.CANVAS now: the one moment it is complete and has not
     -- yet been through the CRT pass. Sampling here rather than in the update
     -- tick is what lets the LEDs read the real picture.
-    pcall(led.reconcile)
+    if bridge.leds_available() then pcall(led.reconcile) end
 
     if not DS.companion_present or DS.panel_w == 0 then
         return
@@ -1140,6 +1151,9 @@ function love.draw()
         return
     end
 
+    -- Retain this frame's hit-test geometry even if the compositor is busy.
+    -- Skip the expensive GPU readback until a presentation buffer is free.
+    if not bridge.can_present() then return end
     local okp, err = pcall(function()
         -- Optional CRT pass: the panel gets the same shader, same settings,
         -- as the top screen. Nil means off; push the plain canvas.
@@ -1155,6 +1169,13 @@ function love.draw()
     if not okp then
         DS.log("frame push failed: " .. tostring(err))
     end
+end
+
+local orig_quit = love.quit
+function love.quit()
+    local cancelled = orig_quit and orig_quit()
+    if not cancelled then bridge.close() end
+    return cancelled
 end
 
 DS.log("overlay loaded, version " .. DS.VERSION)

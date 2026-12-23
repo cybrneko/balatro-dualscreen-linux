@@ -1,5 +1,17 @@
 # Balatro Dual Screen
 
+## Native Linux port
+
+The Linux compatibility tool runs your Steam copy of Balatro with the existing
+dual-screen overlay and native LÖVE 11.5. It targets AArch64 ArmadaOS Game Mode
+on the AYN Thor, with an x86_64 Nix development build. It launches from Steam
+AppID `2379780` and uses Steam's Windows-compatible Auto-Cloud save paths.
+
+See [native Linux build, installation and testing](docs/linux.md) for the
+package, display backend, Steam configuration and current limitations.
+
+## Original Android project
+
 Play [Balatro](https://www.playbalatro.com/) across **both screens** of a
 dual-screen Android handheld. Your hand, the Play/Sort/Discard buttons and the
 shop live on the lower touchscreen; the table, jokers and score stay on top.

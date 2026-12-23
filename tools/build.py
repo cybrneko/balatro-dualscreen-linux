@@ -110,27 +110,30 @@ def do_extract(balatro):
 
 def do_inject():
     step(3, 6, "Injecting the overlay")
+    inject(GAME_SRC, OVERLAY_SRC)
 
-    if not os.path.isdir(OVERLAY_SRC):
-        raise SystemExit("ERROR: overlay directory missing: %s" % OVERLAY_SRC)
-    if not os.path.isfile(os.path.join(OVERLAY_SRC, "init.lua")):
+def inject(game_dir, overlay_dir):
+    """Inject the same overlay into a caller-owned private extraction."""
+    if not os.path.isdir(overlay_dir):
+        raise SystemExit("ERROR: overlay directory missing: %s" % overlay_dir)
+    if not os.path.isfile(os.path.join(overlay_dir, "init.lua")):
         raise SystemExit(
             "ERROR: %s has no init.lua.\n"
             "The appended require line loads dualscreen/init.lua; without it the\n"
-            "game will fail at startup." % OVERLAY_SRC
+            "game will fail at startup." % overlay_dir
         )
 
-    dest = os.path.join(GAME_SRC, "dualscreen")
+    dest = os.path.join(game_dir, "dualscreen")
     if os.path.exists(dest):
         shutil.rmtree(dest)
     shutil.copytree(
-        OVERLAY_SRC, dest,
+        overlay_dir, dest,
         ignore=lambda d, names: {n for n in names if n in OVERLAY_SKIP},
     )
     copied = sum(len(f) for _, _, f in os.walk(dest))
     print("       lua/dualscreen/ -> dualscreen/  (%d files)" % copied)
 
-    main_lua = os.path.join(GAME_SRC, "main.lua")
+    main_lua = os.path.join(game_dir, "main.lua")
     with open(main_lua, encoding="utf8", errors="surrogateescape") as f:
         body = f.read()
 

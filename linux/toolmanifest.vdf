@@ -1,0 +1,10 @@
+"manifest"
+{
+  "commandline" "/proton %verb% --"
+  "commandline_waitforexitandrun" "/proton waitforexitandrun --"
+  "commandline_getnativepath" "/proton getnativepath --"
+  "commandline_getcompatpath" "/proton getcompatpath --"
+  "version" "2"
+  "use_tool_subprocess_reaper" "1"
+  "compatmanager_layer_name" "proton"
+}

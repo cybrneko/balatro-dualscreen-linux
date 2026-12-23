@@ -74,3 +74,10 @@ android/local.properties
 *.sln
 .temp_*
 logcat*.txt
+
+# Linux build outputs and local Steam extraction/cache
+/result
+/result-*
+/dist/
+*.so
+*.tar.gz

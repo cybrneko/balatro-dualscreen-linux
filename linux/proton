@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# Run Python and the native game using host libraries. Steam's runtime paths
+# may refer to another architecture or incompatible copies of host libraries.
+unset LD_PRELOAD LD_LIBRARY_PATH
+exec python3 "$root/tools/launch_linux.py" "$@"

@@ -20,6 +20,14 @@ local ok, ds = pcall(require, "dsbridge")
 if not ok then
     ds = nil
 end
+if not ds and love.system.getOS() == "Linux" and os.getenv("BALATRO_DS_PANEL") then
+    local loaded, backend = pcall(require, "dualscreen.linux_bridge")
+    if loaded then
+        ds = backend
+    else
+        print("[dualscreen] Linux bridge unavailable: " .. tostring(backend))
+    end
+end
 
 bridge.native_available = (ds ~= nil)
 
@@ -96,7 +104,24 @@ function bridge.push(snap)
     if not ds then
         return false
     end
+    if ds.push_snapshot then return ds.push_snapshot(snap) end
     return ds.push(bridge.serialise(snap)) and true or false
+end
+
+function bridge.refresh_geometry(snap)
+    if ds and ds.push_snapshot then ds.push_snapshot(snap) end
+end
+
+function bridge.can_present()
+    return not ds or not ds.ready or ds.ready()
+end
+
+function bridge.close()
+    if ds and ds.close then ds.close() end
+end
+
+function bridge.leds_available()
+    return ds and ds.set_leds ~= nil
 end
 
 --- Panel size of the companion content view, as w, h. nil when none is up.

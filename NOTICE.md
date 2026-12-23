@@ -134,6 +134,25 @@ This is an unofficial fan project. It is not affiliated with, endorsed by, or
 connected to LocalThunk, Playstack, or AYN.
 
 
+5. Native Linux port (GPL-3.0)
+-------------------------------
+
+The Linux port retains the original overlay from Rosbean's
+https://github.com/rosbean/balatro-dualscreen (revision 2729e5e).
+The private Wayland connection and shared-memory buffer lifecycle follow the
+approaches in cybrneko's Starship dual-screen port and SchismTracker Divisi.
+Armada's existing secondary Gamescope display service supplies the output and
+touch seat (https://github.com/armada-os/armada). Fyra Labs' MIT-licensed
+Boson (https://github.com/FyraLabs/boson) informed the Steam compatibility
+manifest and fused LÖVE save-directory approach. The native launcher is an
+independent implementation.
+
+The ARM64 package includes LÖVE 11.5 (zlib license), and libtheora (BSD license),
+both obtained from the pinned Nixpkgs revision. The generated xdg-shell protocol
+binding uses the upstream Wayland protocol's permissive license. The package
+contains these notices in `licenses/`, the port's source, and its build recipe.
+
+
 Trademarks
 ----------
 
